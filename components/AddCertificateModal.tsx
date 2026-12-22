@@ -1,7 +1,19 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Award, Upload, Link as LinkIcon, Eye, FileText, HardDrive, Sparkles, HelpCircle, Database, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
+import {
+  X,
+  Award,
+  Upload,
+  Link as LinkIcon,
+  Eye,
+  FileText,
+  HardDrive,
+  Database,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+} from 'lucide-react';
 import { Certificate, CertificateType } from '@/types';
 import { ImageViewerModal } from '@/components/ImageViewerModal';
 import { getMediaInfo } from '@/lib/utils/media';
@@ -34,6 +46,9 @@ export function AddCertificateModal({
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [showDriveGuide, setShowDriveGuide] = useState(false);
+
   useEffect(() => {
     if (initialData) {
       setTitle(initialData.title || '');
@@ -60,8 +75,14 @@ export function AddCertificateModal({
     }
   }, [initialData, isOpen]);
 
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-  const [showDriveGuide, setShowDriveGuide] = useState(false);
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isPreviewOpen) onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, isPreviewOpen, onClose]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -82,7 +103,7 @@ export function AddCertificateModal({
       const data = await res.json();
 
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to upload file to MongoDB');
+        throw new Error(data.error || 'Failed to upload file');
       }
 
       setFileUrl(data.url);
@@ -101,7 +122,6 @@ export function AddCertificateModal({
   if (!isOpen) return null;
 
   const media = getMediaInfo(fileUrl);
-
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -131,82 +151,93 @@ export function AddCertificateModal({
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1B4332]/70 backdrop-blur-sm animate-in fade-in duration-200">
-        <div className="bg-white border-2 border-[#1B4332] rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-cert-title"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim"
+      >
+        <div className="bg-surface rounded-panel p-6 sm:p-8 max-w-lg w-full shadow-modal relative max-h-screen overflow-y-auto">
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-[#1B4332] rounded-full transition-colors"
+            aria-label="Close credential dialog"
+            className="absolute top-4 right-4 p-2 text-muted hover:text-ink hover:bg-well rounded-full transition-colors"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
 
-          <div className="flex items-center gap-2.5 mb-6">
-            <div className="bg-[#1B4332] text-[#D8F3DC] p-2.5 rounded-xl border border-[#1B4332] font-bold">
-              <Award className="w-5 h-5 text-[#D8F3DC]" />
-            </div>
-            <h3 className="text-xl font-black text-[#1B4332]">
-              {initialData ? 'Edit Credential' : 'Add New Credential'}
+          <div className="flex items-center gap-3 mb-6">
+            <span className="bg-accent-soft text-accent p-2.5 rounded-control inline-flex items-center justify-center">
+              <Award className="w-5 h-5" aria-hidden="true" />
+            </span>
+            <h3 id="add-cert-title" className="text-xl font-bold text-ink">
+              {initialData ? 'Edit credential' : 'Add credential'}
             </h3>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Certificate / Badge Title *
+              <label htmlFor="cert-title" className="block text-xs font-semibold text-ink-2 mb-1.5">
+                Certificate or badge title *
               </label>
               <input
+                id="cert-title"
                 type="text"
                 required
                 placeholder="e.g. AWS Certified Solutions Architect"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none text-sm text-slate-900 font-medium"
+                className="w-full px-3.5 py-2.5 rounded-control border border-field-edge bg-surface text-sm text-ink placeholder:text-muted focus-visible:border-accent"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Issuing Organization *
+              <label htmlFor="cert-issuer" className="block text-xs font-semibold text-ink-2 mb-1.5">
+                Issuing organization *
               </label>
               <input
+                id="cert-issuer"
                 type="text"
                 required
                 placeholder="e.g. Amazon Web Services, Coursera, Google"
                 value={issuer}
                 onChange={(e) => setIssuer(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 outline-none text-sm text-slate-900 font-medium"
+                className="w-full px-3.5 py-2.5 rounded-control border border-field-edge bg-surface text-sm text-ink placeholder:text-muted focus-visible:border-accent"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                <label htmlFor="cert-type" className="block text-xs font-semibold text-ink-2 mb-1.5">
                   Type
                 </label>
                 <select
+                  id="cert-type"
                   value={type}
                   onChange={(e) => setType(e.target.value as CertificateType)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-slate-900 outline-none text-sm text-slate-900 font-semibold bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-control border border-field-edge bg-surface text-sm text-ink font-semibold focus-visible:border-accent"
                 >
                   <option value="certificate">Certificate</option>
-                  <option value="badge">Digital Badge</option>
+                  <option value="badge">Digital badge</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Category / Tag
+                <label htmlFor="cert-category" className="block text-xs font-semibold text-ink-2 mb-1.5">
+                  Category
                 </label>
                 <select
+                  id="cert-category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-slate-900 outline-none text-sm text-slate-900 font-semibold bg-white"
+                  className="w-full px-3.5 py-2.5 rounded-control border border-field-edge bg-surface text-sm text-ink font-semibold focus-visible:border-accent"
                 >
                   <option value="Cloud">Cloud</option>
-                  <option value="Data">Data & AI</option>
-                  <option value="Frontend">Frontend & Web</option>
-                  <option value="Backend">Backend & DevOps</option>
-                  <option value="Design">Design & UX</option>
+                  <option value="Data">Data and AI</option>
+                  <option value="Frontend">Frontend and web</option>
+                  <option value="Backend">Backend and DevOps</option>
+                  <option value="Design">Design and UX</option>
                   <option value="Management">Management</option>
                   <option value="Other">Other</option>
                 </select>
@@ -215,75 +246,80 @@ export function AddCertificateModal({
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Issue Date *
+                <label htmlFor="cert-issue-date" className="block text-xs font-semibold text-ink-2 mb-1.5">
+                  Issue date *
                 </label>
                 <input
+                  id="cert-issue-date"
                   type="date"
                   required
                   value={issueDate}
                   onChange={(e) => setIssueDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-slate-900 outline-none text-sm text-slate-900 font-medium"
+                  className="w-full px-3.5 py-2.5 rounded-control border border-field-edge bg-surface text-sm text-ink tabular-nums focus-visible:border-accent"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Expiry Date (Optional)
+                <label htmlFor="cert-expiry-date" className="block text-xs font-semibold text-ink-2 mb-1.5">
+                  Expiry date (optional)
                 </label>
                 <input
+                  id="cert-expiry-date"
                   type="date"
                   value={expiryDate}
                   onChange={(e) => setExpiryDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-slate-900 outline-none text-sm text-slate-900 font-medium"
+                  className="w-full px-3.5 py-2.5 rounded-control border border-field-edge bg-surface text-sm text-ink tabular-nums focus-visible:border-accent"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Verification / Credential URL <span className="text-slate-400 font-normal">(Optional)</span>
+              <label htmlFor="cert-url" className="block text-xs font-semibold text-ink-2 mb-1.5">
+                Verification URL (optional)
               </label>
               <div className="relative">
-                <LinkIcon className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                <LinkIcon
+                  className="w-4 h-4 text-muted absolute left-3.5 top-3.5"
+                  aria-hidden="true"
+                />
                 <input
+                  id="cert-url"
                   type="url"
-                  placeholder="https://credly.com/badges/... or issuer link (optional)"
+                  placeholder="https://credly.com/badges/…"
                   value={credentialUrl}
                   onChange={(e) => setCredentialUrl(e.target.value)}
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-slate-900 outline-none text-sm text-slate-900 font-medium"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-control border border-field-edge bg-surface text-sm text-ink placeholder:text-muted focus-visible:border-accent"
                 />
               </div>
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Certificate File (PDF / Image) <span className="text-slate-400 font-normal">(Optional)</span>
+              <div className="flex items-center justify-between mb-1.5 gap-2">
+                <label htmlFor="cert-file-url" className="block text-xs font-semibold text-ink-2">
+                  Certificate file (PDF or image, optional)
                 </label>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setShowDriveGuide(!showDriveGuide)}
-                    className="text-[11px] font-bold text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded border border-blue-300 flex items-center gap-1 transition-colors"
+                    className="text-xs font-semibold text-info bg-info-soft hover:bg-well px-2.5 py-1 rounded-control flex items-center gap-1 transition-colors whitespace-nowrap"
                   >
-                    <HardDrive className="w-3 h-3 text-blue-600" />
-                    <span>Drive Link</span>
+                    <HardDrive className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Drive help</span>
                   </button>
                   {fileUrl && (
                     <button
                       type="button"
                       onClick={() => setIsPreviewOpen(true)}
-                      className="text-[11px] font-black text-slate-950 bg-[#74C69D] hover:bg-[#52B788] px-2.5 py-0.5 rounded border border-slate-900 flex items-center gap-1 shadow-xs transition-colors"
+                      className="text-xs font-semibold text-accent bg-accent-soft hover:bg-well px-2.5 py-1 rounded-control flex items-center gap-1 transition-colors whitespace-nowrap"
                     >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span>{media.isPdf ? 'View PDF' : 'View Image'}</span>
+                      <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{media.isPdf ? 'View PDF' : 'View image'}</span>
                     </button>
                   )}
                 </div>
               </div>
 
-              {/* Hidden HTML File Input */}
               <input
                 ref={fileInputRef}
                 type="file"
@@ -292,126 +328,120 @@ export function AddCertificateModal({
                 className="hidden"
               />
 
-              {/* MongoDB Direct File Upload Card */}
-              <div className="mb-2 p-3 bg-emerald-50/70 border border-emerald-300/80 rounded-2xl flex flex-col gap-2">
+              <div className="mb-2.5 p-3 bg-well rounded-card flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-emerald-950 font-bold text-xs">
-                    <Database className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>Store directly in MongoDB</span>
+                  <div className="flex items-center gap-2 text-ink font-semibold text-xs">
+                    <Database className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+                    <span>Upload file directly</span>
                   </div>
                   <button
                     type="button"
                     disabled={isUploading}
                     onClick={() => fileInputRef.current?.click()}
-                    className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-all flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                    className="px-3 py-1.5 bg-accent hover:bg-accent-hover text-accent-ink font-semibold text-xs rounded-control transition-colors flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
                   >
                     {isUploading ? (
                       <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Uploading to DB...</span>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                        <span>Uploading…</span>
                       </>
                     ) : (
                       <>
-                        <Upload className="w-3.5 h-3.5" />
-                        <span>Choose File (PDF/Image)</span>
+                        <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Choose file</span>
                       </>
                     )}
                   </button>
                 </div>
 
                 {uploadError && (
-                  <div className="flex items-center gap-1.5 text-xs text-red-600 font-semibold bg-red-50 p-2 rounded-lg border border-red-200">
-                    <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+                  <div className="flex items-center gap-1.5 text-xs text-danger font-semibold bg-danger-soft p-2 rounded-control">
+                    <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>{uploadError}</span>
                   </div>
                 )}
 
                 {fileUrl && fileUrl.startsWith('/api/media/') && (
-                  <div className="flex items-center gap-1.5 text-xs text-emerald-800 font-semibold bg-emerald-100/80 px-2.5 py-1 rounded-lg border border-emerald-300">
-                    <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-                    <span>File stored safely in MongoDB ({uploadedFileName || 'Binary Media'})</span>
+                  <div className="flex items-center gap-1.5 text-xs text-accent font-semibold bg-accent-soft px-2.5 py-1.5 rounded-control">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Stored in database ({uploadedFileName || 'Media file'})</span>
                   </div>
                 )}
               </div>
 
-              {/* Alternative: Direct URL input */}
               <div className="relative">
                 {media.isDrive ? (
-                  <HardDrive className="w-4 h-4 text-blue-600 absolute left-3.5 top-3.5" />
+                  <HardDrive className="w-4 h-4 text-info absolute left-3.5 top-3.5" aria-hidden="true" />
                 ) : media.isPdf ? (
-                  <FileText className="w-4 h-4 text-red-600 absolute left-3.5 top-3.5" />
+                  <FileText className="w-4 h-4 text-danger absolute left-3.5 top-3.5" aria-hidden="true" />
                 ) : (
-                  <LinkIcon className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                  <LinkIcon className="w-4 h-4 text-muted absolute left-3.5 top-3.5" aria-hidden="true" />
                 )}
                 <input
+                  id="cert-file-url"
                   type="url"
-                  placeholder="Or paste Direct Image/PDF URL or Google Drive link"
+                  placeholder="Or paste a direct image, PDF, or Google Drive link"
                   value={fileUrl}
                   onChange={(e) => {
                     setFileUrl(e.target.value);
                     setUploadedFileName(null);
                   }}
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-slate-900 outline-none text-sm text-slate-900 font-medium"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-control border border-field-edge bg-surface text-sm text-ink placeholder:text-muted focus-visible:border-accent"
                 />
               </div>
 
-              {/* Google Drive Import Guide Callout */}
               {showDriveGuide && (
-                <div className="mt-2.5 p-3 bg-blue-50/90 border border-blue-300 rounded-xl text-xs text-blue-900 font-medium leading-relaxed space-y-1.5 animate-in fade-in">
-                  <div className="flex items-center gap-1.5 font-bold text-blue-950">
-                    <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                    <span>How to import from Google Drive:</span>
-                  </div>
-                  <ol className="list-decimal list-inside space-y-1 text-blue-900 pl-1">
-                    <li>In Google Drive, right click your certificate file & select <strong>Share &gt; Copy link</strong>.</li>
-                    <li>Ensure link access is set to <strong>"Anyone with the link can view"</strong>.</li>
-                    <li>Paste the copied link above — CredFolio will automatically generate an interactive PDF preview!</li>
+                <div className="mt-2.5 p-3 bg-info-soft rounded-control text-xs text-ink leading-relaxed space-y-1.5">
+                  <p className="font-semibold text-info">Import from Google Drive</p>
+                  <ol className="list-decimal list-inside space-y-1 text-ink-2">
+                    <li>
+                      Right-click your certificate in Google Drive and choose Share, then Copy link.
+                    </li>
+                    <li>
+                      Set link access to “Anyone with the link can view”.
+                    </li>
+                    <li>Paste the link above to enable an inline preview.</li>
                   </ol>
                 </div>
               )}
             </div>
 
-            {/* Document / Media Preview Card */}
             {fileUrl && (
-              <div className="mt-2.5 p-3 bg-slate-50 border border-slate-300 rounded-xl flex items-center justify-between gap-3">
+              <div className="p-3 bg-well rounded-card flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   {media.isDrive ? (
-                    <div className="w-10 h-10 rounded-lg bg-blue-100 border border-blue-300 text-blue-700 flex items-center justify-center font-bold shrink-0">
-                      <HardDrive className="w-5 h-5 text-blue-600" />
+                    <div className="w-10 h-10 rounded-control bg-info-soft text-info flex items-center justify-center shrink-0">
+                      <HardDrive className="w-5 h-5" aria-hidden="true" />
                     </div>
                   ) : media.isPdf ? (
-                    <div className="w-10 h-10 rounded-lg bg-red-100 border border-red-300 text-red-700 flex items-center justify-center font-bold shrink-0">
-                      <FileText className="w-5 h-5 text-red-600" />
+                    <div className="w-10 h-10 rounded-control bg-danger-soft text-danger flex items-center justify-center shrink-0">
+                      <FileText className="w-5 h-5" aria-hidden="true" />
                     </div>
                   ) : (
                     <img
                       src={fileUrl}
-                      alt="Thumbnail"
-                      className="w-10 h-10 object-cover rounded-lg border border-slate-300 shrink-0"
+                      alt={title || 'Certificate thumbnail'}
+                      className="w-10 h-10 object-cover rounded-control shrink-0"
                       onError={(e) => {
                         (e.target as HTMLElement).style.display = 'none';
                       }}
                     />
                   )}
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border border-slate-300 bg-white">
-                        {media.isDrive ? 'Google Drive PDF' : media.isPdf ? 'PDF Document' : 'Image File'}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-600 font-mono truncate mt-0.5">
-                      {fileUrl}
-                    </p>
+                    <span className="text-xs font-semibold text-ink-2 block">
+                      {media.isDrive ? 'Google Drive PDF' : media.isPdf ? 'PDF document' : 'Image file'}
+                    </span>
+                    <p className="text-xs text-muted truncate">{fileUrl}</p>
                   </div>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setIsPreviewOpen(true)}
-                  className="px-3 py-1.5 text-xs font-bold text-slate-950 bg-[#74C69D] hover:bg-[#52B788] border border-slate-900 rounded-lg transition-colors shrink-0 shadow-xs flex items-center gap-1"
+                  className="px-3 py-1.5 text-xs font-semibold text-ink bg-surface hover:bg-accent-soft border border-field-edge rounded-control transition-colors shrink-0 flex items-center gap-1 whitespace-nowrap"
                 >
-                  <Eye className="w-3.5 h-3.5 text-slate-950" />
-                  <span>View</span>
+                  <Eye className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                  <span>Preview</span>
                 </button>
               </div>
             )}
@@ -420,16 +450,16 @@ export function AddCertificateModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 bg-[#D8F3DC] hover:bg-[#D8F3DC]/60 text-[#1B4332] font-bold text-sm py-3 rounded-xl transition-colors"
+                className="flex-1 bg-surface hover:bg-well text-ink font-semibold text-sm py-2.5 rounded-control border border-field-edge transition-colors whitespace-nowrap"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="flex-1 bg-[#40916C] hover:bg-[#1B4332] text-white font-black text-sm py-3 rounded-xl border border-[#40916C] shadow-md transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+                className="flex-1 bg-accent hover:bg-accent-hover text-accent-ink font-semibold text-sm py-2.5 rounded-control transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
               >
-                {saving ? 'Saving...' : initialData ? 'Save Changes' : 'Add Credential'}
+                {saving ? 'Saving…' : initialData ? 'Save changes' : 'Add credential'}
               </button>
             </div>
           </form>
@@ -440,7 +470,7 @@ export function AddCertificateModal({
         isOpen={isPreviewOpen}
         onClose={() => setIsPreviewOpen(false)}
         imageUrl={fileUrl}
-        title={title || 'Certificate Preview'}
+        title={title || 'Certificate preview'}
       />
     </>
   );

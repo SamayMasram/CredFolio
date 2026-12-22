@@ -16,30 +16,31 @@ export default function ErrorBoundary({
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 font-sans">
-      <div className="bg-white border-2 border-slate-900 rounded-3xl p-8 sm:p-10 max-w-md w-full text-center shadow-2xl">
-        <div className="w-16 h-16 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-amber-300 shadow-sm">
-          <AlertTriangle className="w-8 h-8" />
+    <div className="min-h-screen bg-paper flex items-center justify-center p-4 font-sans">
+      <div className="bg-surface border border-rule rounded-panel p-8 max-w-md w-full text-center">
+        <div className="w-14 h-14 bg-warning-soft text-warning rounded-card flex items-center justify-center mx-auto mb-4">
+          <AlertTriangle className="w-7 h-7" aria-hidden="true" />
         </div>
-        <h1 className="text-2xl font-black text-slate-900">Something Went Wrong</h1>
-        <p className="text-slate-600 text-xs mt-2 mb-6">
+        <h1 className="text-2xl font-bold text-ink">Something went wrong</h1>
+        <p className="text-ink-2 text-xs mt-2 mb-6">
           {error?.message || 'An unexpected error occurred while loading this page.'}
         </p>
 
         <div className="flex flex-col sm:flex-row gap-3">
           <button
+            type="button"
             onClick={() => reset()}
-            className="flex-1 bg-[#74C69D] hover:bg-[#52B788] text-slate-950 font-black text-xs py-3 px-4 rounded-xl border border-slate-900 shadow-md transition-all flex items-center justify-center gap-2"
+            className="flex-1 bg-accent hover:bg-accent-hover text-accent-ink font-semibold text-xs py-2.5 px-4 rounded-control transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
           >
-            <RefreshCw className="w-4 h-4 text-slate-950" />
-            <span>Try Again</span>
+            <RefreshCw className="w-4 h-4" aria-hidden="true" />
+            <span>Try again</span>
           </button>
           <Link
             href="/"
-            className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-xs py-3 px-4 rounded-xl border border-slate-300 transition-colors flex items-center justify-center gap-2"
+            className="flex-1 bg-surface hover:bg-well text-ink font-semibold text-xs py-2.5 px-4 rounded-control border border-field-edge transition-colors flex items-center justify-center gap-2 whitespace-nowrap"
           >
-            <Home className="w-4 h-4 text-slate-900" />
-            <span>Go Home</span>
+            <Home className="w-4 h-4" aria-hidden="true" />
+            <span>Go home</span>
           </Link>
         </div>
       </div>

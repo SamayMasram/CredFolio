@@ -1,0 +1,63 @@
+/* CredFolio Design Tokens — source of truth for palette, surface roles, elevation, and motion */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --color-paper: #f6f8f7;
+  --color-surface: #fcfdfc;
+  --color-well: #ebf1ee;
+  --color-rule: #d4dfda;
+  --color-field-edge: #7b8f85;
+  --color-scrim: rgb(15 36 26 / 0.56);
+
+  /* Ink */
+  --color-ink: #0f241a;
+  --color-ink-2: #2d473b;
+  --color-muted: #4e665a;
+
+  /* Brand Emerald Accent */
+  --color-accent: #14533c;
+  --color-accent-hover: #0d3b2a;
+  --color-accent-soft: #e1efe8;
+  --color-accent-ink: #f7faf8;
+  --color-accent-ring: #1e7a56;
+
+  /* Semantic Roles */
+  --color-error: #b42318;
+  --color-error-soft: #feeceb;
+  --color-error-border: #f5b7b1;
+
+  --color-warning: #9a5b00;
+  --color-warning-soft: #fef5e7;
+  --color-warning-border: #f5cba7;
+
+  --color-info: #1d4ed8;
+  --color-info-soft: #eff6ff;
+  --color-info-border: #bfdbfe;
+
+  /* Dark Boundary (global error surface) */
+  --color-dark-bg: #0d1b14;
+  --color-dark-surface: #14261d;
+  --color-dark-rule: #253d31;
+  --color-dark-ink: #f2f6f4;
+  --color-dark-muted: #a3b8ad;
+
+  /* Typography */
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+
+  /* Radii */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+
+  /* Elevation */
+  --shadow-raised: 0 4px 12px -2px rgb(15 36 26 / 0.08), 0 1px 3px rgb(15 36 26 / 0.04);
+  --shadow-modal: 0 20px 44px -12px rgb(15 36 26 / 0.24);
+
+  /* Motion */
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

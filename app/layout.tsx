@@ -3,8 +3,9 @@ import "./globals.css";
 import { AuthProvider } from "@/lib/context/AuthContext";
 
 export const metadata: Metadata = {
-  title: "CredFolio — Shareable Credentials & Certificates",
-  description: "A single shareable link to showcase all your verified certificates, badges, and credentials.",
+  title: "CredFolio: Shareable Credentials and Certificates",
+  description:
+    "A single shareable link to showcase all your verified certificates, badges, and credentials.",
 };
 
 export default function RootLayout({
@@ -14,7 +15,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased selection:bg-[#74C69D] selection:text-slate-950">
+      <body className="bg-paper text-ink font-sans antialiased">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

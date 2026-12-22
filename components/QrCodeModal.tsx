@@ -11,7 +11,12 @@ interface QrCodeModalProps {
   title?: string;
 }
 
-export function QrCodeModal({ url, isOpen, onClose, title = 'Scan or Share Profile' }: QrCodeModalProps) {
+export function QrCodeModal({
+  url,
+  isOpen,
+  onClose,
+  title = 'Share profile QR code',
+}: QrCodeModalProps) {
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
 
@@ -21,14 +26,23 @@ export function QrCodeModal({ url, isOpen, onClose, title = 'Scan or Share Profi
         width: 300,
         margin: 2,
         color: {
-          dark: '#1B4332',
-          light: '#ffffff',
+          dark: '#0f241a',
+          light: '#fcfdfc',
         },
       })
         .then(setQrDataUrl)
         .catch((err) => console.error('Failed to generate QR code', err));
     }
   }, [url, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -39,45 +53,55 @@ export function QrCodeModal({ url, isOpen, onClose, title = 'Scan or Share Profi
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1B4332]/70 backdrop-blur-sm animate-in fade-in zoom-in duration-200">
-      <div className="bg-white border-2 border-[#1B4332] rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl relative">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="qr-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim"
+    >
+      <div className="bg-surface rounded-panel p-6 sm:p-8 max-w-sm w-full shadow-modal relative">
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-[#1B4332] rounded-full transition-colors"
+          aria-label="Close QR dialog"
+          className="absolute top-4 right-4 p-2 text-muted hover:text-ink hover:bg-well rounded-full transition-colors"
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5" aria-hidden="true" />
         </button>
 
         <div className="text-center">
-          <h3 className="text-lg font-black text-[#1B4332]">{title}</h3>
-          <p className="text-[#40916C] text-xs mt-1 truncate font-mono bg-[#D8F3DC]/50 p-1.5 rounded-lg border border-[#D8F3DC]">
+          <h3 id="qr-modal-title" className="text-lg font-bold text-ink pr-6">
+            {title}
+          </h3>
+          <p className="text-ink-2 text-xs mt-2 truncate bg-well px-3 py-1.5 rounded-control">
             {url}
           </p>
 
-          <div className="my-6 flex items-center justify-center bg-white p-4 rounded-2xl border-2 border-[#1B4332] shadow-md">
+          <div className="my-6 flex items-center justify-center bg-surface p-4 rounded-card border border-rule">
             {qrDataUrl ? (
-              <img src={qrDataUrl} alt="QR Code" className="w-52 h-52 rounded-xl" />
+              <img src={qrDataUrl} alt={`QR code for ${url}`} className="w-52 h-52 rounded-control" />
             ) : (
-              <div className="w-52 h-52 flex items-center justify-center text-slate-400 text-xs font-mono">
-                Generating QR...
+              <div className="w-52 h-52 flex items-center justify-center text-muted text-xs">
+                Generating QR…
               </div>
             )}
           </div>
 
           <div className="flex gap-3">
             <button
+              type="button"
               onClick={handleCopy}
-              className="flex-1 bg-[#D8F3DC] hover:bg-[#D8F3DC]/60 text-[#1B4332] font-bold text-xs py-2.5 px-3 rounded-xl transition-colors"
+              className="flex-1 bg-surface hover:bg-well text-ink font-semibold text-xs py-2.5 px-3 rounded-control border border-field-edge transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               {copied ? (
                 <>
-                  <Check className="w-4 h-4 text-emerald-600 inline mr-1" />
-                  <span>Copied!</span>
+                  <Check className="w-4 h-4 text-accent" aria-hidden="true" />
+                  <span>Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-4 h-4 inline mr-1 text-[#40916C]" />
-                  <span>Copy Link</span>
+                  <Copy className="w-4 h-4 text-ink-2" aria-hidden="true" />
+                  <span>Copy link</span>
                 </>
               )}
             </button>
@@ -86,10 +110,10 @@ export function QrCodeModal({ url, isOpen, onClose, title = 'Scan or Share Profi
               <a
                 href={qrDataUrl}
                 download="credfolio-qrcode.png"
-                className="flex-1 bg-[#40916C] hover:bg-[#1B4332] text-white font-extrabold text-xs py-2.5 px-3 rounded-xl border border-[#40916C] flex items-center justify-center gap-1.5 shadow-sm transition-all"
+                className="flex-1 bg-accent hover:bg-accent-hover text-accent-ink font-semibold text-xs py-2.5 px-3 rounded-control flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
               >
-                <Download className="w-4 h-4 text-[#D8F3DC]" />
-                <span>Save QR</span>
+                <Download className="w-4 h-4" aria-hidden="true" />
+                <span>Save image</span>
               </a>
             )}
           </div>
@@ -98,4 +122,3 @@ export function QrCodeModal({ url, isOpen, onClose, title = 'Scan or Share Profi
     </div>
   );
 }
-

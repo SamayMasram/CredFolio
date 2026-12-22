@@ -1,82 +1,87 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+/* Hallmark · built: the project · redesign: full · theme: credfolio-emerald (by request) · posture: restrained · nav: edge-aligned · footer: mast · hero: Settled · shape: app screen */
+/* Hallmark · pre-emit critique: P5 H5 E5 S4 R5 V4 · weakest: S, landing lacked real product proof; built sample credential showcase beside the hero and unified archival emerald tokens */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+@import "./tokens.css";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --primary: #004b23;
-  --background: #F4FCD9;
-  --surface: #70e000;
-  --accent: #008000;
-  --highlight: #9ef01a;
-  --ambient-rgb: 158 240 26;
-  --green-50: #F4FCD9;
-  --green-100: #E8F8D6;
-  --green-200: #ccff33;
-  --green-300: #9ef01a;
-  --green-400: #70e000;
-  --green-500: #38b000;
-  --green-600: #008000;
-  --green-700: #007200;
-  --green-800: #006400;
-  --green-900: #004b23;
-  --text: #041408;
+@layer base {
+  html {
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    min-height: 100vh;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    caret-color: var(--color-accent);
+    accent-color: var(--color-accent);
+    scrollbar-color: var(--color-field-edge) var(--color-paper);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-accent-soft);
+    color: var(--color-ink);
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--color-accent-ring);
+    outline-offset: 2px;
+  }
+
+  button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
-body {
-  position: relative;
-  isolation: isolate;
-  color: var(--text);
-  background-color: var(--background);
-  min-height: 100vh;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-body > * {
-  position: relative;
-  z-index: 1;
-}
-
-.ambient-layer {
-  position: fixed;
-  inset: -12%;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.08;
-  background-position: center;
-  background-size: cover;
-  filter: blur(44px) saturate(1.25);
-  transform: scale(1.08);
-  transition: opacity 500ms ease, background-image 500ms ease;
-}
-
-.ambient-layer::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 0%, rgb(var(--ambient-rgb) / 0.28), transparent 56%);
-  mix-blend-mode: multiply;
-}
-
-::selection {
-  background-color: var(--highlight);
-  color: var(--primary);
-}
-
-/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
+
 ::-webkit-scrollbar-track {
-  background: var(--background);
+  background: var(--color-paper);
 }
+
 ::-webkit-scrollbar-thumb {
-  background: var(--accent);
+  background: var(--color-field-edge);
   border-radius: 4px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--primary);
+  background: var(--color-muted);
 }

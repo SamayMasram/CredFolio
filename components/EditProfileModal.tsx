@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   User,
-  Sparkles,
   AlertCircle,
   Database,
   Loader2,
@@ -13,9 +12,7 @@ import {
   Globe,
   EyeOff,
   Lock,
-  AtSign,
   Trash2,
-  ExternalLink,
 } from 'lucide-react';
 import { UserProfile, ProfileVisibility } from '@/types';
 import { useAuth } from '@/lib/context/AuthContext';
@@ -63,9 +60,10 @@ export function EditProfileModal({
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Username availability state
   const [isCheckingUsername, setIsCheckingUsername] = useState(false);
-  const [usernameStatus, setUsernameStatus] = useState<'valid' | 'taken' | 'invalid' | 'unchanged' | null>(null);
+  const [usernameStatus, setUsernameStatus] = useState<
+    'valid' | 'taken' | 'invalid' | 'unchanged' | null
+  >(null);
   const checkTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
@@ -82,7 +80,6 @@ export function EditProfileModal({
     }
   }, [effectiveProfile, isOpen]);
 
-  // Handle escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
@@ -93,7 +90,6 @@ export function EditProfileModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Username validation and debounced check
   const handleUsernameChange = (val: string) => {
     const clean = val.toLowerCase().replace(/[^a-z0-9_-]/g, '');
     setUsername(clean);
@@ -146,11 +142,11 @@ export function EditProfileModal({
       const data = await res.json();
 
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to upload avatar to database');
+        throw new Error(data.error || 'Failed to upload avatar');
       }
 
       setAvatarUrl(data.url);
-      setSuccessMsg('Avatar uploaded successfully!');
+      setSuccessMsg('Profile picture uploaded.');
       setTimeout(() => setSuccessMsg(''), 3000);
     } catch (err: any) {
       console.error('Avatar upload error:', err);
@@ -169,7 +165,7 @@ export function EditProfileModal({
     const cleanUsername = username.trim().toLowerCase();
 
     if (!trimmedName) {
-      setError('Full Name is required');
+      setError('Full name is required');
       return;
     }
 
@@ -191,7 +187,7 @@ export function EditProfileModal({
         headline: headline.trim(),
         bio: bio.trim(),
         avatar_url: avatarUrl.trim() || undefined,
-        visibility: visibility,
+        visibility,
       };
 
       if (onSave) {
@@ -200,10 +196,10 @@ export function EditProfileModal({
         await updateProfile(updates);
       }
 
-      setSuccessMsg('Profile changes saved successfully to database!');
+      setSuccessMsg('Profile changes saved.');
       setTimeout(() => {
         onClose();
-      }, 700);
+      }, 600);
     } catch (err: any) {
       console.error('Error saving profile:', err);
       setError(err.message || 'Failed to update profile. Please try again.');
@@ -217,74 +213,78 @@ export function EditProfileModal({
   const previewInitials = getInitials(fullName || 'User Profile');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1B4332]/70 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white border-2 border-[#1B4332] rounded-3xl p-6 sm:p-8 max-w-xl w-full shadow-2xl relative max-h-[92vh] overflow-y-auto">
-        {/* Close Button */}
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="edit-profile-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-scrim"
+    >
+      <div className="bg-surface rounded-panel p-6 sm:p-8 max-w-xl w-full shadow-modal relative max-h-screen overflow-y-auto">
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-[#1B4332] hover:bg-slate-100 rounded-full transition-colors"
+          aria-label="Close profile editor"
+          className="absolute top-4 right-4 p-2 text-muted hover:text-ink hover:bg-well rounded-full transition-colors"
           title="Close (Esc)"
         >
-          <X className="w-5 h-5" />
+          <X className="w-5 h-5" aria-hidden="true" />
         </button>
 
-        {/* Modal Header */}
-        <div className="flex items-center gap-2.5 mb-5">
-          <div className="bg-[#1B4332] text-[#D8F3DC] p-2.5 rounded-xl border border-[#1B4332] font-bold shadow-sm">
-            <User className="w-5 h-5" />
-          </div>
+        <div className="flex items-center gap-3 mb-5">
+          <span className="bg-accent-soft text-accent p-2.5 rounded-control inline-flex items-center justify-center">
+            <User className="w-5 h-5" aria-hidden="true" />
+          </span>
           <div>
-            <h3 className="text-xl font-black text-[#1B4332]">Edit Profile & Showcase</h3>
-            <p className="text-slate-500 text-xs font-semibold">Changes are saved permanently in MongoDB.</p>
+            <h3 id="edit-profile-title" className="text-xl font-bold text-ink">
+              Edit profile
+            </h3>
+            <p className="text-muted text-xs">
+              Updates appear on your public showcase page.
+            </p>
           </div>
         </div>
 
-        {/* Status Alerts */}
         {error && (
-          <div className="mb-4 bg-red-50 text-red-700 text-xs font-semibold p-3.5 rounded-xl border border-red-200 flex items-center gap-2.5 animate-in fade-in">
-            <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+          <div className="mb-4 bg-danger-soft text-danger text-xs font-semibold p-3 rounded-control flex items-center gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span className="flex-1">{error}</span>
           </div>
         )}
 
         {successMsg && (
-          <div className="mb-4 bg-emerald-50 text-emerald-800 text-xs font-bold p-3.5 rounded-xl border border-emerald-300 flex items-center gap-2.5 animate-in fade-in">
-            <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+          <div className="mb-4 bg-accent-soft text-accent text-xs font-semibold p-3 rounded-control flex items-center gap-2.5">
+            <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{successMsg}</span>
           </div>
         )}
 
-        {/* Live Profile Card Preview */}
-        <div className="mb-5 bg-gradient-to-br from-[#1B4332] to-[#40916C] p-4 rounded-2xl text-white shadow-md">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] uppercase font-bold tracking-wider text-[#D8F3DC]">Live Showcase Preview</span>
-            <span className="text-[10px] font-mono bg-white/20 px-2 py-0.5 rounded-full flex items-center gap-1">
-              {visibility === 'public' && <Globe className="w-3 h-3" />}
-              {visibility === 'unlisted' && <EyeOff className="w-3 h-3" />}
-              {visibility === 'private' && <Lock className="w-3 h-3" />}
-              <span className="capitalize">{visibility}</span>
+        {/* Live Showcase Preview */}
+        <div className="mb-5 bg-well p-4 rounded-card border border-rule">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-semibold text-muted">Showcase preview</span>
+            <span className="text-xs font-semibold text-ink-2 bg-surface px-2.5 py-0.5 rounded-full flex items-center gap-1 capitalize">
+              {visibility === 'public' && <Globe className="w-3 h-3 text-accent" aria-hidden="true" />}
+              {visibility === 'unlisted' && <EyeOff className="w-3 h-3 text-muted" aria-hidden="true" />}
+              {visibility === 'private' && <Lock className="w-3 h-3 text-ink" aria-hidden="true" />}
+              <span>{visibility}</span>
             </span>
           </div>
           <div className="flex items-center gap-3.5">
-            <div className="w-14 h-14 rounded-2xl bg-[#1B4332] border-2 border-white/40 overflow-hidden flex items-center justify-center font-black text-xl text-[#D8F3DC] shrink-0 shadow-inner">
+            <div className="w-14 h-14 rounded-control bg-accent text-accent-ink overflow-hidden flex items-center justify-center font-bold text-lg shrink-0">
               {avatarUrl ? (
-                <img
-                  src={avatarUrl}
-                  alt="Avatar Preview"
-                  className="w-full h-full object-cover"
-                />
+                <img src={avatarUrl} alt="Avatar preview" className="w-full h-full object-cover" />
               ) : (
                 <span>{previewInitials}</span>
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <h4 className="text-base font-black truncate leading-snug">
-                {fullName.trim() || 'Your Name'}
+              <h4 className="text-base font-bold text-ink truncate leading-snug">
+                {fullName.trim() || 'Your name'}
               </h4>
-              <p className="text-xs text-[#D8F3DC] truncate font-medium">
-                {headline.trim() || 'Your Professional Headline'}
+              <p className="text-xs text-ink-2 truncate">
+                {headline.trim() || 'Professional headline'}
               </p>
-              <p className="text-[11px] font-mono text-slate-300 truncate mt-0.5">
+              <p className="text-xs text-muted truncate mt-0.5">
                 credfolio.app/{username || 'username'}
               </p>
             </div>
@@ -300,47 +300,41 @@ export function EditProfileModal({
             className="hidden"
           />
 
-          {/* Profile Photo & Preset Avatars */}
-          <div className="bg-[#D8F3DC]/30 p-4 rounded-2xl border border-[#D8F3DC]">
-            <div className="flex items-center justify-between mb-3">
-              <label className="text-xs font-bold text-[#1B4332] uppercase tracking-wider flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#40916C]" />
-                <span>Profile Picture</span>
-              </label>
+          <div className="bg-well p-4 rounded-card">
+            <div className="flex items-center justify-between mb-3 gap-2">
+              <span className="text-xs font-semibold text-ink-2">Profile picture</span>
               <div className="flex items-center gap-2">
                 {avatarUrl && (
                   <button
                     type="button"
                     onClick={() => setAvatarUrl('')}
-                    className="text-[11px] font-bold text-red-600 hover:text-red-700 flex items-center gap-1 transition-colors"
-                    title="Remove picture and use initials"
+                    className="text-xs font-semibold text-danger hover:underline flex items-center gap-1 whitespace-nowrap"
                   >
-                    <Trash2 className="w-3 h-3" />
-                    <span>Use Initials</span>
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Use initials</span>
                   </button>
                 )}
                 <button
                   type="button"
                   disabled={isUploading}
                   onClick={() => fileInputRef.current?.click()}
-                  className="text-xs font-bold text-[#1B4332] bg-[#D8F3DC] hover:bg-[#D8F3DC] px-3 py-1.5 rounded-xl border border-[#40916C]/30 flex items-center gap-1.5 transition-colors disabled:opacity-50 shadow-xs"
+                  className="text-xs font-semibold text-ink bg-surface hover:bg-accent-soft px-3 py-1.5 rounded-control border border-field-edge flex items-center gap-1.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
                 >
                   {isUploading ? (
                     <>
-                      <Loader2 className="w-3 h-3 animate-spin text-[#40916C]" />
-                      <span>Uploading...</span>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin motion-reduce:animate-none text-accent" aria-hidden="true" />
+                      <span>Uploading…</span>
                     </>
                   ) : (
                     <>
-                      <Database className="w-3 h-3 text-[#40916C]" />
-                      <span>Upload Photo</span>
+                      <Database className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                      <span>Upload photo</span>
                     </>
                   )}
                 </button>
               </div>
             </div>
 
-            {/* Preset Avatars Grid */}
             <div className="grid grid-cols-5 sm:grid-cols-9 gap-2">
               {PRESET_AVATARS.map((avatar) => {
                 const isSelected = avatarUrl === avatar.path;
@@ -352,10 +346,10 @@ export function EditProfileModal({
                       setAvatarUrl(avatar.path);
                       setError('');
                     }}
-                    className={`relative rounded-xl overflow-hidden border-2 transition-all aspect-square group ${
+                    className={`relative rounded-control overflow-hidden border-2 transition-colors aspect-square ${
                       isSelected
-                        ? 'border-[#1B4332] ring-2 ring-[#40916C] scale-105 shadow-md z-10'
-                        : 'border-[#D8F3DC] hover:border-[#40916C] hover:scale-105 bg-white'
+                        ? 'border-accent ring-2 ring-accent-ring'
+                        : 'border-rule hover:border-field-edge bg-surface'
                     }`}
                     title={avatar.label}
                   >
@@ -365,8 +359,8 @@ export function EditProfileModal({
                       className="w-full h-full object-cover"
                     />
                     {isSelected && (
-                      <div className="absolute inset-0 bg-[#1B4332]/40 flex items-center justify-center">
-                        <Check className="w-4 h-4 text-[#D8F3DC] stroke-[3]" />
+                      <div className="absolute inset-0 bg-scrim flex items-center justify-center">
+                        <Check className="w-4 h-4 text-accent-ink stroke-[3]" aria-hidden="true" />
                       </div>
                     )}
                   </button>
@@ -375,174 +369,166 @@ export function EditProfileModal({
             </div>
           </div>
 
-          {/* Full Name & Username */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-[#1B4332] uppercase tracking-wider mb-1">
-                Full Name *
+              <label htmlFor="profile-full-name" className="block text-xs font-semibold text-ink-2 mb-1.5">
+                Full name *
               </label>
               <input
+                id="profile-full-name"
                 type="text"
                 required
                 placeholder="e.g. Alex Johnson"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8F3DC] focus:border-[#1B4332] outline-none text-sm text-[#1B4332] font-semibold"
+                className="w-full px-3.5 py-2.5 rounded-control border border-field-edge bg-surface text-sm text-ink placeholder:text-muted focus-visible:border-accent"
               />
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-bold text-[#1B4332] uppercase tracking-wider flex items-center gap-1">
-                  <AtSign className="w-3 h-3 text-[#40916C]" />
-                  <span>Username *</span>
+              <div className="flex items-center justify-between mb-1.5">
+                <label htmlFor="profile-username" className="text-xs font-semibold text-ink-2">
+                  Username *
                 </label>
                 {isCheckingUsername ? (
-                  <span className="text-[10px] text-slate-500 font-semibold flex items-center gap-1">
-                    <Loader2 className="w-2.5 h-2.5 animate-spin" />
-                    <span>Checking...</span>
+                  <span className="text-xs text-muted flex items-center gap-1">
+                    <Loader2 className="w-3 h-3 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                    <span>Checking…</span>
                   </span>
                 ) : usernameStatus === 'valid' ? (
-                  <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-0.5">
-                    <Check className="w-3 h-3" />
+                  <span className="text-xs text-accent font-semibold flex items-center gap-0.5">
+                    <Check className="w-3 h-3" aria-hidden="true" />
                     <span>Available</span>
                   </span>
                 ) : usernameStatus === 'taken' ? (
-                  <span className="text-[10px] text-red-600 font-bold">Taken</span>
+                  <span className="text-xs text-danger font-semibold">Taken</span>
                 ) : null}
               </div>
-              <div className="relative">
-                <input
-                  type="text"
-                  required
-                  placeholder="username"
-                  value={username}
-                  onChange={(e) => handleUsernameChange(e.target.value)}
-                  className={`w-full px-3.5 py-2.5 rounded-xl border outline-none text-sm font-mono font-bold transition-colors ${
-                    usernameStatus === 'taken'
-                      ? 'border-red-400 bg-red-50/50 text-red-800'
-                      : usernameStatus === 'valid'
-                      ? 'border-emerald-400 bg-emerald-50/30 text-[#1B4332]'
-                      : 'border-[#D8F3DC] focus:border-[#1B4332] text-[#1B4332]'
-                  }`}
-                />
-              </div>
+              <input
+                id="profile-username"
+                type="text"
+                required
+                placeholder="username"
+                value={username}
+                onChange={(e) => handleUsernameChange(e.target.value)}
+                className={`w-full px-3.5 py-2.5 rounded-control border text-sm font-semibold transition-colors bg-surface ${
+                  usernameStatus === 'taken'
+                    ? 'border-danger bg-danger-soft text-danger'
+                    : usernameStatus === 'valid'
+                    ? 'border-accent text-ink'
+                    : 'border-field-edge text-ink focus-visible:border-accent'
+                }`}
+              />
             </div>
           </div>
 
-          {/* Headline */}
           <div>
-            <label className="block text-xs font-bold text-[#1B4332] uppercase tracking-wider mb-1">
-              Headline / Title
+            <label htmlFor="profile-headline" className="block text-xs font-semibold text-ink-2 mb-1.5">
+              Headline
             </label>
             <input
+              id="profile-headline"
               type="text"
-              placeholder="e.g. Senior Cloud Architect | AWS & GCP Certified"
+              placeholder="e.g. Senior Cloud Architect | AWS and GCP Certified"
               value={headline}
               onChange={(e) => setHeadline(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8F3DC] focus:border-[#1B4332] outline-none text-sm text-[#1B4332] font-medium"
+              className="w-full px-3.5 py-2.5 rounded-control border border-field-edge bg-surface text-sm text-ink placeholder:text-muted focus-visible:border-accent"
             />
           </div>
 
-          {/* Bio */}
           <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-bold text-[#1B4332] uppercase tracking-wider">
-                Short Bio
+            <div className="flex items-center justify-between mb-1.5">
+              <label htmlFor="profile-bio" className="text-xs font-semibold text-ink-2">
+                Short bio
               </label>
-              <span className="text-[10px] text-slate-400 font-mono">
-                {bio.length}/350
-              </span>
+              <span className="text-xs text-muted tabular-nums">{bio.length}/350</span>
             </div>
             <textarea
+              id="profile-bio"
               rows={3}
               maxLength={350}
-              placeholder="Brief overview of your experience, skills, and certifications..."
+              placeholder="Brief overview of your experience, skills, and certifications…"
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8F3DC] focus:border-[#1B4332] outline-none text-sm text-[#1B4332] font-medium resize-none"
+              className="w-full px-3.5 py-2.5 rounded-control border border-field-edge bg-surface text-sm text-ink placeholder:text-muted resize-none focus-visible:border-accent"
             />
           </div>
 
-          {/* Visibility Selector */}
           <div>
-            <label className="block text-xs font-bold text-[#1B4332] uppercase tracking-wider mb-2">
-              Profile Visibility
-            </label>
-            <div className="grid grid-cols-3 gap-2.5">
+            <span className="block text-xs font-semibold text-ink-2 mb-2">
+              Profile visibility
+            </span>
+            <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setVisibility('public')}
-                className={`p-2.5 rounded-xl border-2 text-left transition-all flex flex-col gap-1 ${
+                className={`px-3 py-2.5 rounded-control border text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
                   visibility === 'public'
-                    ? 'border-[#40916C] bg-[#40916C]/10 text-[#1B4332]'
-                    : 'border-[#D8F3DC] hover:border-slate-300 text-slate-600'
+                    ? 'border-accent bg-accent-soft text-ink'
+                    : 'border-rule hover:border-field-edge bg-surface text-ink-2'
                 }`}
               >
-                <div className="flex items-center gap-1.5 font-black text-xs">
-                  <Globe className="w-3.5 h-3.5 text-[#40916C]" />
-                  <span>Public</span>
-                </div>
-                <span className="text-[10px] text-slate-500 leading-tight">Searchable & visible to all</span>
+                <Globe className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                <span>Public</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setVisibility('unlisted')}
-                className={`p-2.5 rounded-xl border-2 text-left transition-all flex flex-col gap-1 ${
+                className={`px-3 py-2.5 rounded-control border text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
                   visibility === 'unlisted'
-                    ? 'border-[#40916C] bg-[#40916C]/10 text-[#1B4332]'
-                    : 'border-[#D8F3DC] hover:border-slate-300 text-slate-600'
+                    ? 'border-accent bg-accent-soft text-ink'
+                    : 'border-rule hover:border-field-edge bg-surface text-ink-2'
                 }`}
               >
-                <div className="flex items-center gap-1.5 font-black text-xs">
-                  <EyeOff className="w-3.5 h-3.5 text-[#40916C]" />
-                  <span>Unlisted</span>
-                </div>
-                <span className="text-[10px] text-slate-500 leading-tight">Only direct link access</span>
+                <EyeOff className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                <span>Unlisted</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setVisibility('private')}
-                className={`p-2.5 rounded-xl border-2 text-left transition-all flex flex-col gap-1 ${
+                className={`px-3 py-2.5 rounded-control border text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
                   visibility === 'private'
-                    ? 'border-[#1B4332] bg-[#1B4332]/10 text-[#1B4332]'
-                    : 'border-[#D8F3DC] hover:border-slate-300 text-slate-600'
+                    ? 'border-accent bg-accent-soft text-ink'
+                    : 'border-rule hover:border-field-edge bg-surface text-ink-2'
                 }`}
               >
-                <div className="flex items-center gap-1.5 font-black text-xs">
-                  <Lock className="w-3.5 h-3.5 text-[#1B4332]" />
-                  <span>Private</span>
-                </div>
-                <span className="text-[10px] text-slate-500 leading-tight">Hidden from showcase</span>
+                <Lock className="w-3.5 h-3.5 text-ink" aria-hidden="true" />
+                <span>Private</span>
               </button>
             </div>
+            <p className="text-xs text-muted mt-2">
+              {visibility === 'public'
+                ? 'Visible and indexable on your public link.'
+                : visibility === 'unlisted'
+                ? 'Accessible only to people with your direct link.'
+                : 'Hidden from all public viewers.'}
+            </p>
           </div>
 
-          {/* Action Buttons */}
           <div className="pt-2 flex gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 bg-[#D8F3DC] hover:bg-[#D8F3DC]/60 text-[#1B4332] font-bold text-sm py-3 rounded-xl transition-colors"
+              className="flex-1 bg-surface hover:bg-well text-ink font-semibold text-sm py-2.5 rounded-control border border-field-edge transition-colors whitespace-nowrap"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving || isCheckingUsername || usernameStatus === 'taken'}
-              className="flex-1 bg-[#40916C] hover:bg-[#1B4332] text-white font-black text-sm py-3 rounded-xl border border-[#40916C] shadow-md transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-1.5"
+              className="flex-1 bg-accent hover:bg-accent-hover text-accent-ink font-semibold text-sm py-2.5 rounded-control transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               {saving ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-[#D8F3DC]" />
-                  <span>Saving to Database...</span>
+                  <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                  <span>Saving…</span>
                 </>
               ) : (
                 <>
-                  <Save className="w-4 h-4 text-[#D8F3DC]" />
-                  <span>Save Profile</span>
+                  <Save className="w-4 h-4" aria-hidden="true" />
+                  <span>Save profile</span>
                 </>
               )}
             </button>

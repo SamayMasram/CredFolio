@@ -37,7 +37,7 @@ export default function SignupPage() {
       const avail = await api.checkUsernameAvailability(clean);
       setUsernameAvailable(avail);
     } catch {
-      setUsernameAvailable(true); // Fallback for dev mode
+      setUsernameAvailable(true);
     } finally {
       setCheckingUsername(false);
     }
@@ -60,15 +60,13 @@ export default function SignupPage() {
     setLoading(true);
 
     try {
-      // 1. Create Firebase Auth user
       const userCred = await createUserWithEmailAndPassword(auth, email, password);
-      
-      // 2. Create Profile & reserve Username via Backend API
+
       await api.createProfile({
         uid: userCred.user.uid,
         username,
         full_name: fullName,
-        headline: headline || 'Lifelong Learner',
+        headline: headline || 'Credential showcase',
         visibility: 'public',
       });
 
@@ -77,7 +75,7 @@ export default function SignupPage() {
     } catch (err: any) {
       console.error(err);
       if (err.code === 'auth/email-already-in-use') {
-        setError('This email is already registered. Please sign in instead.');
+        setError('This email is already registered. Sign in instead.');
       } else {
         setError(err.message || 'Failed to create account');
       }
@@ -87,133 +85,145 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#D8F3DC] flex flex-col font-sans">
+    <div className="min-h-screen bg-paper flex flex-col font-sans">
       <Navbar />
 
       <main className="flex-1 flex items-center justify-center p-4">
-        <div className="bg-white border-2 border-[#1B4332] rounded-3xl p-6 sm:p-10 max-w-md w-full shadow-2xl my-8">
-          <div className="text-center mb-8">
-            <div className="w-12 h-12 bg-[#1B4332] text-[#D8F3DC] rounded-2xl flex items-center justify-center mx-auto mb-3 border border-[#1B4332] shadow-sm">
-              <Award className="w-6 h-6 text-[#D8F3DC]" />
+        <div className="bg-surface border border-rule rounded-panel p-6 sm:p-8 max-w-md w-full my-8">
+          <div className="text-center mb-6">
+            <div className="w-11 h-11 bg-accent text-accent-ink rounded-control flex items-center justify-center mx-auto mb-3">
+              <Award className="w-5 h-5" aria-hidden="true" />
             </div>
-            <h1 className="text-2xl font-black text-[#1B4332]">Create Your CredFolio</h1>
-            <p className="text-slate-500 text-xs mt-1 font-medium">
-              Build your public credential showcase page in 2 minutes.
+            <h1 className="text-2xl font-bold text-ink">Create your CredFolio</h1>
+            <p className="text-muted text-xs mt-1">
+              Build your public credential showcase page in minutes.
             </p>
           </div>
 
           {error && (
-            <div className="mb-6 bg-red-50 text-red-700 text-xs font-semibold p-3.5 rounded-xl border border-red-200 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+            <div className="mb-5 bg-danger-soft text-danger text-xs font-semibold p-3 rounded-control flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{error}</span>
             </div>
           )}
 
           <form onSubmit={handleSignup} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-[#1B4332] uppercase tracking-wider mb-1">
-                Full Name *
+              <label htmlFor="signup-name" className="block text-xs font-semibold text-ink-2 mb-1.5">
+                Full name *
               </label>
               <input
+                id="signup-name"
                 type="text"
                 required
-                placeholder="Jane Doe"
+                placeholder="Alex Johnson"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8F3DC] focus:border-[#1B4332] outline-none text-sm text-[#1B4332] font-medium"
+                className="w-full px-3.5 py-2.5 rounded-control border border-field-edge bg-surface text-sm text-ink placeholder:text-muted focus-visible:border-accent"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#1B4332] uppercase tracking-wider mb-1">
-                Choose Username *
+              <label htmlFor="signup-username" className="block text-xs font-semibold text-ink-2 mb-1.5">
+                Username *
               </label>
               <div className="relative">
                 <input
+                  id="signup-username"
                   type="text"
                   required
-                  placeholder="janedoe"
+                  placeholder="alexjohnson"
                   value={username}
                   onChange={(e) => handleUsernameChange(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8F3DC] focus:border-[#1B4332] outline-none text-sm text-[#1B4332] font-mono font-bold lowercase"
+                  className="w-full px-3.5 py-2.5 rounded-control border border-field-edge bg-surface text-sm text-ink font-semibold lowercase placeholder:text-muted focus-visible:border-accent"
                 />
-                {usernameAvailable === true && (
-                  <span className="absolute right-3 top-3 text-xs text-emerald-600 font-bold flex items-center gap-1">
-                    <Check className="w-4 h-4" /> Available
+                {checkingUsername && (
+                  <span className="absolute right-3 top-3 text-xs text-muted">
+                    Checking…
                   </span>
                 )}
-                {usernameAvailable === false && (
-                  <span className="absolute right-3 top-3 text-xs text-red-600 font-bold">
+                {!checkingUsername && usernameAvailable === true && (
+                  <span className="absolute right-3 top-3 text-xs text-accent font-semibold flex items-center gap-1">
+                    <Check className="w-3.5 h-3.5" aria-hidden="true" /> Available
+                  </span>
+                )}
+                {!checkingUsername && usernameAvailable === false && (
+                  <span className="absolute right-3 top-3 text-xs text-danger font-semibold">
                     Taken
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-[#40916C] mt-1 font-mono font-bold">
-                Your link: credfolio.app/{username || 'username'}
+              <p className="text-xs text-muted mt-1.5">
+                Your link:{' '}
+                <span className="font-semibold text-ink">
+                  credfolio.app/{username || 'username'}
+                </span>
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#1B4332] uppercase tracking-wider mb-1">
-                Headline / Title
+              <label htmlFor="signup-headline" className="block text-xs font-semibold text-ink-2 mb-1.5">
+                Headline
               </label>
               <input
+                id="signup-headline"
                 type="text"
                 placeholder="e.g. Senior Cloud Engineer"
                 value={headline}
                 onChange={(e) => setHeadline(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8F3DC] focus:border-[#1B4332] outline-none text-sm text-[#1B4332] font-medium"
+                className="w-full px-3.5 py-2.5 rounded-control border border-field-edge bg-surface text-sm text-ink placeholder:text-muted focus-visible:border-accent"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#1B4332] uppercase tracking-wider mb-1">
-                Email Address *
+              <label htmlFor="signup-email" className="block text-xs font-semibold text-ink-2 mb-1.5">
+                Email address *
               </label>
               <input
+                id="signup-email"
                 type="email"
                 required
-                placeholder="jane@example.com"
+                placeholder="alex@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8F3DC] focus:border-[#1B4332] outline-none text-sm text-[#1B4332] font-medium"
+                className="w-full px-3.5 py-2.5 rounded-control border border-field-edge bg-surface text-sm text-ink placeholder:text-muted focus-visible:border-accent"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#1B4332] uppercase tracking-wider mb-1">
+              <label htmlFor="signup-password" className="block text-xs font-semibold text-ink-2 mb-1.5">
                 Password *
               </label>
               <input
+                id="signup-password"
                 type="password"
                 required
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8F3DC] focus:border-[#1B4332] outline-none text-sm text-[#1B4332] font-medium"
+                className="w-full px-3.5 py-2.5 rounded-control border border-field-edge bg-surface text-sm text-ink placeholder:text-muted focus-visible:border-accent"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 bg-[#40916C] hover:bg-[#1B4332] text-white font-extrabold text-sm py-3 rounded-xl border border-[#40916C] shadow-md transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full mt-2 bg-accent hover:bg-accent-hover text-accent-ink font-semibold text-sm py-2.5 rounded-control transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
             >
-              <span>{loading ? 'Creating Account...' : 'Get Your Link'}</span>
-              <ArrowRight className="w-4 h-4 text-[#D8F3DC]" />
+              <span>{loading ? 'Creating account…' : 'Create your link'}</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </form>
 
           <div className="relative my-6 text-center">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-[#D8F3DC]"></div>
+              <div className="w-full border-t border-rule" />
             </div>
-            <span className="relative bg-white px-3 text-[11px] uppercase font-bold text-slate-400">
-              Or
-            </span>
+            <span className="relative bg-surface px-3 text-xs text-muted">or</span>
           </div>
 
           <button
+            type="button"
             onClick={async () => {
               try {
                 await loginWithGoogle();
@@ -222,9 +232,9 @@ export default function SignupPage() {
                 setError(err.message || 'Google sign in failed');
               }
             }}
-            className="w-full bg-white hover:bg-[#D8F3DC]/40 text-[#1B4332] font-bold text-xs py-3 rounded-xl border border-[#D8F3DC] shadow-sm flex items-center justify-center gap-2 transition-colors"
+            className="w-full bg-surface hover:bg-well text-ink font-semibold text-xs py-2.5 rounded-control border border-field-edge flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
           >
-            <svg className="w-4 h-4" viewBox="0 0 24 24">
+            <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 fill="#4285F4"
                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -245,10 +255,10 @@ export default function SignupPage() {
             <span>Continue with Google</span>
           </button>
 
-          <p className="text-center text-xs text-slate-500 mt-6">
+          <p className="text-center text-xs text-muted mt-6">
             Already have an account?{' '}
-            <Link href="/login" className="font-bold text-[#40916C] hover:underline">
-              Sign In
+            <Link href="/login" className="font-semibold text-accent hover:underline">
+              Sign in
             </Link>
           </p>
         </div>
@@ -256,4 +266,3 @@ export default function SignupPage() {
     </div>
   );
 }
-

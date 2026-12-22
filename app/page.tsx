@@ -1,108 +1,192 @@
 import Link from "next/link";
-import { ShieldCheck, Award, Share2, Sparkles, CheckCircle2, ArrowRight, ExternalLink, QrCode, Check } from "lucide-react";
+import { Award, ArrowRight, Check, ExternalLink } from "lucide-react";
+import { Navbar } from "@/components/Navbar";
+
+const SAMPLE_CREDENTIALS = [
+  {
+    category: "Cloud",
+    title: "AWS Certified Solutions Architect",
+    issuer: "Amazon Web Services",
+    issued: "2025-11-14",
+  },
+  {
+    category: "Data and AI",
+    title: "Google Cloud Digital Leader",
+    issuer: "Google Cloud",
+    issued: "2025-08-03",
+  },
+  {
+    category: "Backend and DevOps",
+    title: "Certified Kubernetes Administrator",
+    issuer: "Cloud Native Computing Foundation",
+    issued: "2025-04-19",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col min-h-screen bg-[#D8F3DC] text-[#1B4332] font-sans selection:bg-[#D8F3DC] selection:text-[#1B4332]">
-      {/* Header */}
-      <header className="border-b border-[#D8F3DC] bg-white/95 backdrop-blur-md sticky top-0 z-50 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="bg-[#1B4332] text-[#D8F3DC] p-2 rounded-xl shadow-md border border-[#1B4332]">
-              <Award className="w-5 h-5 text-[#D8F3DC]" />
+    <div className="flex flex-col min-h-screen bg-paper text-ink font-sans">
+      <Navbar />
+
+      <main className="flex-1 flex flex-col">
+        {/* Hero */}
+        <section className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-12 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-6">
+              <h1 className="text-4xl sm:text-5xl font-bold text-ink tracking-tight leading-tight">
+                One link for your verified credentials
+              </h1>
+
+              <p className="mt-4 text-base sm:text-lg text-ink-2 max-w-prose leading-relaxed">
+                Replace cluttered resume URLs and PDF attachments with a single page
+                recruiters can inspect and verify in seconds.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <Link
+                  href="/signup"
+                  className="bg-accent hover:bg-accent-hover text-accent-ink text-sm font-semibold px-6 py-3 rounded-control transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+                >
+                  <span>Build your showcase</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/login"
+                  className="text-sm font-semibold text-ink-2 hover:text-ink px-3 py-3 rounded-control transition-colors whitespace-nowrap"
+                >
+                  Sign in
+                </Link>
+              </div>
             </div>
-            <span className="font-extrabold text-xl tracking-tight text-[#1B4332]">CredFolio</span>
-          </div>
 
-          <div className="flex items-center gap-4">
-            <Link
-              href="/login"
-              className="text-[#1B4332] hover:text-[#40916C] font-extrabold text-sm transition-colors"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/signup"
-              className="bg-[#40916C] hover:bg-[#1B4332] text-white text-sm font-bold px-4 py-2 rounded-xl shadow-sm border border-[#40916C] transition-all hover:shadow hover:scale-[1.02] active:scale-[0.98]"
-            >
-              Create Your Link
-            </Link>
-          </div>
-        </div>
-      </header>
+            {/* Product Preview */}
+            <div className="lg:col-span-6">
+              <div
+                aria-label="Example public credential page"
+                className="bg-surface border border-rule rounded-panel p-6"
+              >
+                <div className="flex items-start justify-between gap-4 pb-5 border-b border-rule">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="w-12 h-12 rounded-card bg-accent text-accent-ink flex items-center justify-center font-bold text-base shrink-0">
+                      PN
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-bold text-base text-ink truncate">Priya Nair</p>
+                      <p className="text-xs text-ink-2 truncate">
+                        Cloud and Security Engineer
+                      </p>
+                      <p className="text-xs text-muted truncate mt-0.5">
+                        credfolio.app/priyanair
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-xs font-semibold bg-accent-soft text-accent px-2.5 py-1 rounded-full shrink-0">
+                    Example page
+                  </span>
+                </div>
 
-      {/* Main Content */}
-      <main className="flex-1">
-        {/* Hero Section */}
-        <section className="pt-20 pb-16 px-4 text-center max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 bg-[#D8F3DC]/50 text-[#1B4332] px-4 py-1.5 rounded-full text-xs font-extrabold mb-6 border border-[#40916C]/30 shadow-xs">
-            <Sparkles className="w-4 h-4 text-[#40916C]" />
-            <span>Verified Credential Showcase</span>
-          </div>
+                <ul className="divide-y divide-rule mt-2">
+                  {SAMPLE_CREDENTIALS.map((item) => (
+                    <li
+                      key={item.title}
+                      className="py-3.5 flex items-start justify-between gap-4"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-ink truncate">
+                          {item.title}
+                        </p>
+                        <p className="text-xs text-ink-2 mt-0.5">
+                          {item.issuer}
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-accent">
+                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Verified</span>
+                        </span>
+                        <p className="text-xs text-muted tabular-nums mt-0.5">
+                          {item.issued}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
 
-          <h1 className="text-4xl sm:text-6xl font-black text-[#1B4332] tracking-tight leading-tight">
-            One Link for All Your{" "}
-            <span className="bg-[#D8F3DC] text-[#1B4332] px-3 py-0.5 rounded-xl inline-block shadow-sm border border-[#40916C]/30">
-              Verified Credentials
-            </span>
-          </h1>
-
-          <p className="mt-6 text-lg sm:text-xl text-[#40916C] max-w-2xl mx-auto leading-relaxed font-semibold">
-            Stop cluttering your resume with messy links and PDF attachments. Gather your Coursera, AWS, Google, and university credentials onto one verified showcase page.
-          </p>
-
-          <div className="mt-8 flex justify-center">
-            <Link
-              href="/signup"
-              className="w-full sm:w-auto bg-[#40916C] hover:bg-[#1B4332] text-white text-base font-extrabold px-8 py-3.5 rounded-xl shadow-md border border-[#40916C] transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-2"
-            >
-              <span>Build Your Showcase</span>
-              <ArrowRight className="w-4 h-4 text-[#D8F3DC]" />
-            </Link>
+                <div className="pt-3 mt-2 border-t border-rule flex items-center justify-between text-xs text-muted">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Award className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                    <span className="tabular-nums">3 credentials shown</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-ink-2 font-semibold">
+                    <span>Direct verification</span>
+                    <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* Feature Cards Grid */}
-        <section className="py-16 bg-white border-t border-[#D8F3DC]">
-          <div className="max-w-4xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="bg-[#D8F3DC] p-6 rounded-2xl border-2 border-[#D8F3DC] hover:border-[#1B4332] transition-all shadow-sm group">
-              <div className="w-12 h-12 bg-[#1B4332] rounded-xl flex items-center justify-center text-[#D8F3DC] mb-4 border border-[#1B4332] shadow-sm">
-                <ShieldCheck className="w-6 h-6 text-[#D8F3DC]" />
-              </div>
-              <h3 className="text-lg font-extrabold text-[#1B4332] mb-2 group-hover:text-[#40916C] transition-colors">Resume & LinkedIn Ready</h3>
-              <p className="text-slate-600 text-sm leading-relaxed font-medium">
-                Designed specifically to sit next to your resume or bio. Recruiters can verify credentials instantly without downloading attachments.
-              </p>
-            </div>
+        {/* How it works */}
+        <section className="bg-surface border-t border-rule py-14 lg:py-16 flex-1">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+            <h2 className="text-2xl font-bold text-ink">
+              Built to sit beside a resume
+            </h2>
 
-            <div className="bg-[#D8F3DC] p-6 rounded-2xl border-2 border-[#D8F3DC] hover:border-[#1B4332] transition-all shadow-sm group">
-              <div className="w-12 h-12 bg-[#1B4332] rounded-xl flex items-center justify-center text-[#D8F3DC] mb-4 border border-[#1B4332] shadow-sm">
-                <Share2 className="w-6 h-6 text-[#D8F3DC]" />
+            <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="border-t border-rule pt-4">
+                <p className="text-xs font-semibold text-accent tabular-nums">Step 1</p>
+                <h3 className="text-base font-bold text-ink mt-1.5">
+                  Add certificates and badges
+                </h3>
+                <p className="text-sm text-ink-2 leading-relaxed mt-2">
+                  Upload a PDF or image, or attach a verification link from Coursera,
+                  AWS, Google, Credly, or your university.
+                </p>
               </div>
-              <h3 className="text-lg font-extrabold text-[#1B4332] mb-2 group-hover:text-[#40916C] transition-colors">Instant QR Generator</h3>
-              <p className="text-slate-600 text-sm leading-relaxed font-medium">
-                Generate crisp QR codes for printed resumes, business cards, or email signatures in one simple click.
-              </p>
-            </div>
 
+              <div className="border-t border-rule pt-4">
+                <p className="text-xs font-semibold text-accent tabular-nums">Step 2</p>
+                <h3 className="text-base font-bold text-ink mt-1.5">
+                  Control order and privacy
+                </h3>
+                <p className="text-sm text-ink-2 leading-relaxed mt-2">
+                  Put your strongest credentials at the top and switch visibility between
+                  public, unlisted, or private at any moment.
+                </p>
+              </div>
+
+              <div className="border-t border-rule pt-4">
+                <p className="text-xs font-semibold text-accent tabular-nums">Step 3</p>
+                <h3 className="text-base font-bold text-ink mt-1.5">
+                  Share one link or QR code
+                </h3>
+                <p className="text-sm text-ink-2 leading-relaxed mt-2">
+                  Paste a single link into your resume header or export a crisp QR code
+                  for printed portfolios and business cards.
+                </p>
+              </div>
+            </div>
           </div>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="bg-white border-t border-[#D8F3DC] py-8 text-center text-slate-600 text-sm">
-        <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-[#40916C] border border-[#1B4332]"></div>
-            <span className="font-bold text-[#1B4332]">© {new Date().getFullYear()} CredFolio</span>
-          </div>
-          <div className="flex gap-6 text-xs text-[#40916C] font-extrabold">
-            <Link href="/privacy" className="hover:text-[#1B4332] transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-[#1B4332] transition-colors">Terms of Service</Link>
+      <footer className="bg-paper border-t border-rule py-8 text-xs text-muted">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <span className="font-semibold text-ink">
+            © {new Date().getFullYear()} CredFolio
+          </span>
+          <div className="flex items-center gap-6 font-semibold text-ink-2">
+            <Link href="/login" className="hover:text-ink transition-colors">
+              Sign in
+            </Link>
+            <Link href="/signup" className="hover:text-ink transition-colors">
+              Create your link
+            </Link>
           </div>
         </div>
       </footer>
     </div>
   );
 }
-

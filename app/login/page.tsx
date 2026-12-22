@@ -36,77 +36,78 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#D8F3DC] flex flex-col font-sans">
+    <div className="min-h-screen bg-paper flex flex-col font-sans">
       <Navbar />
 
       <main className="flex-1 flex items-center justify-center p-4">
-        <div className="bg-white border-2 border-[#1B4332] rounded-3xl p-6 sm:p-10 max-w-md w-full shadow-2xl my-8">
-          <div className="text-center mb-8">
-            <div className="w-12 h-12 bg-[#1B4332] text-[#D8F3DC] rounded-2xl flex items-center justify-center mx-auto mb-3 border border-[#1B4332] shadow-sm">
-              <Award className="w-6 h-6 text-[#D8F3DC]" />
+        <div className="bg-surface border border-rule rounded-panel p-6 sm:p-8 max-w-md w-full my-8">
+          <div className="text-center mb-6">
+            <div className="w-11 h-11 bg-accent text-accent-ink rounded-control flex items-center justify-center mx-auto mb-3">
+              <Award className="w-5 h-5" aria-hidden="true" />
             </div>
-            <h1 className="text-2xl font-black text-[#1B4332]">Welcome Back</h1>
-            <p className="text-slate-500 text-xs mt-1 font-medium">
-              Sign in to manage your credentials and shareable link.
+            <h1 className="text-2xl font-bold text-ink">Sign in to CredFolio</h1>
+            <p className="text-muted text-xs mt-1">
+              Manage your credentials and shareable link.
             </p>
           </div>
 
           {error && (
-            <div className="mb-6 bg-red-50 text-red-700 text-xs font-semibold p-3.5 rounded-xl border border-red-200 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" />
+            <div className="mb-5 bg-danger-soft text-danger text-xs font-semibold p-3 rounded-control flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{error}</span>
             </div>
           )}
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-[#1B4332] uppercase tracking-wider mb-1">
-                Email Address
+              <label htmlFor="login-email" className="block text-xs font-semibold text-ink-2 mb-1.5">
+                Email address
               </label>
               <input
+                id="login-email"
                 type="email"
                 required
-                placeholder="jane@example.com"
+                placeholder="alex@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8F3DC] focus:border-[#1B4332] outline-none text-sm text-[#1B4332] font-medium"
+                className="w-full px-3.5 py-2.5 rounded-control border border-field-edge bg-surface text-sm text-ink placeholder:text-muted focus-visible:border-accent"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#1B4332] uppercase tracking-wider mb-1">
+              <label htmlFor="login-password" className="block text-xs font-semibold text-ink-2 mb-1.5">
                 Password
               </label>
               <input
+                id="login-password"
                 type="password"
                 required
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8F3DC] focus:border-[#1B4332] outline-none text-sm text-[#1B4332] font-medium"
+                className="w-full px-3.5 py-2.5 rounded-control border border-field-edge bg-surface text-sm text-ink placeholder:text-muted focus-visible:border-accent"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 bg-[#40916C] hover:bg-[#1B4332] text-white font-extrabold text-sm py-3 rounded-xl border border-[#40916C] shadow-md transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full mt-2 bg-accent hover:bg-accent-hover text-accent-ink font-semibold text-sm py-2.5 rounded-control transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
             >
-              <span>{loading ? 'Signing In...' : 'Sign In'}</span>
-              <ArrowRight className="w-4 h-4 text-[#D8F3DC]" />
+              <span>{loading ? 'Signing in…' : 'Sign in'}</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </form>
 
           <div className="relative my-6 text-center">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-[#D8F3DC]"></div>
+              <div className="w-full border-t border-rule" />
             </div>
-            <span className="relative bg-white px-3 text-[11px] uppercase font-bold text-slate-400">
-              Or
-            </span>
+            <span className="relative bg-surface px-3 text-xs text-muted">or</span>
           </div>
 
           <button
+            type="button"
             onClick={async () => {
               try {
                 await loginWithGoogle();
@@ -115,9 +116,9 @@ export default function LoginPage() {
                 setError(err.message || 'Google sign in failed');
               }
             }}
-            className="w-full bg-white hover:bg-[#D8F3DC]/40 text-[#1B4332] font-bold text-xs py-3 rounded-xl border border-[#D8F3DC] shadow-sm flex items-center justify-center gap-2 transition-colors"
+            className="w-full bg-surface hover:bg-well text-ink font-semibold text-xs py-2.5 rounded-control border border-field-edge flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
           >
-            <svg className="w-4 h-4" viewBox="0 0 24 24">
+            <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 fill="#4285F4"
                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -138,10 +139,10 @@ export default function LoginPage() {
             <span>Sign in with Google</span>
           </button>
 
-          <p className="text-center text-xs text-slate-500 mt-6">
-            Don't have an account yet?{' '}
-            <Link href="/signup" className="font-bold text-[#40916C] hover:underline">
-              Create Your Link
+          <p className="text-center text-xs text-muted mt-6">
+            Don’t have an account yet?{' '}
+            <Link href="/signup" className="font-semibold text-accent hover:underline">
+              Create your link
             </Link>
           </p>
         </div>
@@ -149,4 +150,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
