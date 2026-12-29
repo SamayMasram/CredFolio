@@ -1,37 +1,85 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '@/lib/firebase/client';
 import { Navbar } from '@/components/Navbar';
 import { Award, AlertCircle, ArrowRight } from 'lucide-react';
-import { useAuth } from '@/lib/context/AuthContext';
+import { formatFirebaseAuthError, useAuth } from '@/lib/context/AuthContext';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { loginWithGoogle, refreshProfile } = useAuth();
+  const {
+    user,
+    loading: authLoading,
+    authError,
+    clearAuthError,
+    loginWithGoogle,
+    refreshProfile,
+  } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [isLoopbackIp, setIsLoopbackIp] = useState(false);
+  const [localhostUrl, setLocalhostUrl] = useState('');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.hostname === '127.0.0.1') {
+      setIsLoopbackIp(true);
+      const port = window.location.port ? `:${window.location.port}` : '';
+      setLocalhostUrl(`${window.location.protocol}//localhost${port}${window.location.pathname}`);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (authError) {
+      setError(authError);
+    }
+  }, [authError]);
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      router.replace('/dashboard');
+    }
+  }, [authLoading, user, router]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    clearAuthError();
     setLoading(true);
 
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      await signInWithEmailAndPassword(auth, email.trim(), password);
       await refreshProfile();
       router.push('/dashboard');
     } catch (err: any) {
       console.error(err);
-      setError('Invalid email or password');
+      setError(formatFirebaseAuthError(err, 'email'));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setError('');
+    clearAuthError();
+    setGoogleLoading(true);
+
+    try {
+      const mode = await loginWithGoogle();
+      if (mode === 'popup') {
+        router.push('/dashboard');
+      }
+    } catch (err: any) {
+      setError(err?.message || 'Google sign-in failed');
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -52,9 +100,19 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <div className="mb-5 bg-danger-soft text-danger text-xs font-semibold p-3 rounded-control flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{error}</span>
+            <div className="mb-5 bg-danger-soft text-danger text-xs font-semibold p-3 rounded-control space-y-2">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{error}</span>
+              </div>
+              {isLoopbackIp && localhostUrl && error.includes('127.0.0.1') && (
+                <a
+                  href={localhostUrl}
+                  className="inline-block underline font-bold text-danger"
+                >
+                  Open {localhostUrl}
+                </a>
+              )}
             </div>
           )}
 
@@ -91,7 +149,7 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || googleLoading}
               className="w-full mt-2 bg-accent hover:bg-accent-hover text-accent-ink font-semibold text-sm py-2.5 rounded-control transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
             >
               <span>{loading ? 'Signing in…' : 'Sign in'}</span>
@@ -108,15 +166,9 @@ export default function LoginPage() {
 
           <button
             type="button"
-            onClick={async () => {
-              try {
-                await loginWithGoogle();
-                router.push('/dashboard');
-              } catch (err: any) {
-                setError(err.message || 'Google sign in failed');
-              }
-            }}
-            className="w-full bg-surface hover:bg-well text-ink font-semibold text-xs py-2.5 rounded-control border border-field-edge flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+            disabled={loading || googleLoading}
+            onClick={handleGoogleSignIn}
+            className="w-full bg-surface hover:bg-well text-ink font-semibold text-xs py-2.5 rounded-control border border-field-edge flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -136,7 +188,7 @@ export default function LoginPage() {
                 d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
               />
             </svg>
-            <span>Sign in with Google</span>
+            <span>{googleLoading ? 'Signing in with Google…' : 'Sign in with Google'}</span>
           </button>
 
           <p className="text-center text-xs text-muted mt-6">

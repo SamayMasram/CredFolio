@@ -1,5 +1,6 @@
 import { UserProfile, Certificate } from '@/types';
 import {
+  getProfileByUid as getFirestoreProfileByUid,
   getProfileByUsername,
   getCertificatesByProfileId,
   addCertificateToDb,
@@ -29,8 +30,13 @@ async function apiFetch<T>(endpoint: string, options: RequestInit = {}): Promise
 export const api = {
   // Username Availability
   async checkUsernameAvailability(username: string, excludeUid?: string): Promise<boolean> {
+    const clean = username.toLowerCase().trim();
+    if (clean.length < 3) {
+      return false;
+    }
+
     try {
-      let url = `/api/usernames/check?username=${encodeURIComponent(username)}`;
+      let url = `/api/usernames/check?username=${encodeURIComponent(clean)}`;
       if (excludeUid) {
         url += `&uid=${encodeURIComponent(excludeUid)}`;
       }
@@ -47,9 +53,16 @@ export const api = {
       const res = await apiFetch<{ profile: UserProfile | null }>(
         `/api/profile?uid=${encodeURIComponent(uid)}`
       );
-      return res.profile;
+      if (res?.profile) {
+        return res.profile;
+      }
     } catch (err) {
-      console.warn('API fetch profile failed:', err);
+      console.warn('API fetch profile failed, trying direct Firestore:', err);
+    }
+
+    try {
+      return await getFirestoreProfileByUid(uid);
+    } catch {
       return null;
     }
   },

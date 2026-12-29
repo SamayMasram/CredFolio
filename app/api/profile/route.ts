@@ -66,31 +66,65 @@ export async function POST(request: NextRequest) {
 
     const normalizedUsername = username.toLowerCase().trim();
     const now = new Date().toISOString();
-
-    // 1. Save to MongoDB (primary storage)
-    const savedProfile = await storeProfileInMongo({
+    const profilePayload: UserProfile = {
       uid,
       username: normalizedUsername,
       full_name: full_name.trim(),
       headline: headline || '',
       bio: bio || '',
-      avatar_url: avatar_url || null,
+      avatar_url: avatar_url || undefined,
       visibility: visibility || 'public',
-    });
+      created_at: now,
+      updated_at: now,
+    };
 
-    // 2. Best-effort Firestore sync (secondary backup)
+    let savedProfile: UserProfile | null = null;
+
+    // 1. Save to MongoDB (primary storage)
+    try {
+      savedProfile = await storeProfileInMongo({
+        uid,
+        username: normalizedUsername,
+        full_name: full_name.trim(),
+        headline: headline || '',
+        bio: bio || '',
+        avatar_url: avatar_url || null,
+        visibility: visibility || 'public',
+      });
+    } catch (mongoErr: any) {
+      if (mongoErr?.message === 'Username is already taken') {
+        throw mongoErr;
+      }
+      console.warn('MongoDB profile create warning, falling back to Firestore:', mongoErr);
+    }
+
+    // 2. Sync or fallback to Firestore
     try {
       const usernameRef = adminDb.collection('usernames').doc(normalizedUsername);
       const profileRef = adminDb.collection('profiles').doc(uid);
 
       await adminDb.runTransaction(async (transaction) => {
+        const existingUsername = await transaction.get(usernameRef);
+        if (existingUsername.exists && existingUsername.data()?.uid !== uid) {
+          throw new Error('Username is already taken');
+        }
         transaction.set(usernameRef, { uid, created_at: now });
         transaction.set(profileRef, {
-          ...savedProfile,
+          ...(savedProfile || profilePayload),
           updated_at: now,
         });
       });
-    } catch (fsErr) {
+
+      if (!savedProfile) {
+        savedProfile = profilePayload;
+      }
+    } catch (fsErr: any) {
+      if (fsErr?.message === 'Username is already taken') {
+        throw fsErr;
+      }
+      if (!savedProfile) {
+        throw fsErr;
+      }
       console.warn('Failed to sync profile to Firestore (MongoDB copy saved successfully):', fsErr);
     }
 

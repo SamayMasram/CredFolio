@@ -12,7 +12,7 @@ service cloud.firestore {
 
     // Profiles Collection
     match /profiles/{uid} {
-      allow read: if resource.data.visibility != 'private' || isOwner(uid);
+      allow read: if isOwner(uid) || resource == null || resource.data.visibility != 'private';
       allow create, update: if isOwner(uid);
       allow delete: if isOwner(uid);
     }

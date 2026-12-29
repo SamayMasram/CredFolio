@@ -15,7 +15,6 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || '1:608129690247:web:c2491b0f5db587faf56622',
 };
 
-// Initialize Firebase app for client-side safely
 let app: FirebaseApp;
 let auth: Auth;
 let db: Firestore;
@@ -35,5 +34,8 @@ try {
 }
 
 const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({
+  prompt: 'select_account',
+});
 
 export { app, auth, db, storage, googleProvider };
