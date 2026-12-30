@@ -1,7 +1,7 @@
-/* CredFolio Design Tokens — source of truth for palette, surface roles, elevation, and motion */
+/* CredFolio Design Tokens — source of truth for light & dark palettes, surface roles, elevation, and motion */
 
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
 
   /* Surfaces */
   --color-paper: #f6f8f7;
@@ -36,6 +36,9 @@
   --color-info-soft: #eff6ff;
   --color-info-border: #bfdbfe;
 
+  /* QR Scannable Surface (always high-contrast light ground) */
+  --color-qr-bg: #fcfdfc;
+
   /* Dark Boundary (global error surface) */
   --color-dark-bg: #0d1b14;
   --color-dark-surface: #14261d;
@@ -60,4 +63,82 @@
   --dur-micro: 120ms;
   --dur-short: 200ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-mode="light"] {
+  color-scheme: light;
+}
+
+[data-mode="dark"] {
+  color-scheme: dark;
+
+  --color-paper: #0d1813;
+  --color-surface: #14231c;
+  --color-well: #1b2f26;
+  --color-rule: #2a4438;
+  --color-field-edge: #658576;
+  --color-scrim: rgb(5 11 8 / 0.74);
+
+  --color-ink: #eef4f0;
+  --color-ink-2: #bfd0c6;
+  --color-muted: #95ada0;
+
+  --color-accent: #4fb887;
+  --color-accent-hover: #64c799;
+  --color-accent-soft: #193829;
+  --color-accent-ink: #0b1c14;
+  --color-accent-ring: #64c799;
+
+  --color-error: #f88e86;
+  --color-error-soft: #361816;
+  --color-error-border: #7a2e28;
+
+  --color-warning: #f4b756;
+  --color-warning-soft: #33240d;
+  --color-warning-border: #6e4e1c;
+
+  --color-info: #8ab4f8;
+  --color-info-soft: #172742;
+  --color-info-border: #2c4a7a;
+
+  --shadow-raised: inset 0 0 0 1px var(--color-rule);
+  --shadow-modal: inset 0 0 0 1px var(--color-rule), 0 24px 48px -12px rgb(5 11 8 / 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) {
+    color-scheme: dark;
+
+    --color-paper: #0d1813;
+    --color-surface: #14231c;
+    --color-well: #1b2f26;
+    --color-rule: #2a4438;
+    --color-field-edge: #658576;
+    --color-scrim: rgb(5 11 8 / 0.74);
+
+    --color-ink: #eef4f0;
+    --color-ink-2: #bfd0c6;
+    --color-muted: #95ada0;
+
+    --color-accent: #4fb887;
+    --color-accent-hover: #64c799;
+    --color-accent-soft: #193829;
+    --color-accent-ink: #0b1c14;
+    --color-accent-ring: #64c799;
+
+    --color-error: #f88e86;
+    --color-error-soft: #361816;
+    --color-error-border: #7a2e28;
+
+    --color-warning: #f4b756;
+    --color-warning-soft: #33240d;
+    --color-warning-border: #6e4e1c;
+
+    --color-info: #8ab4f8;
+    --color-info-soft: #172742;
+    --color-info-border: #2c4a7a;
+
+    --shadow-raised: inset 0 0 0 1px var(--color-rule);
+    --shadow-modal: inset 0 0 0 1px var(--color-rule), 0 24px 48px -12px rgb(5 11 8 / 0.6);
+  }
 }

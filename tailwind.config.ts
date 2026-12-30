@@ -18,6 +18,7 @@ const config: Config = {
         well: "var(--color-well)",
         rule: "var(--color-rule)",
         "field-edge": "var(--color-field-edge)",
+        "qr-bg": "var(--color-qr-bg)",
         scrim: "var(--color-scrim)",
         ink: "var(--color-ink)",
         "ink-2": "var(--color-ink-2)",

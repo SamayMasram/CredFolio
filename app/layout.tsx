@@ -8,13 +8,18 @@ export const metadata: Metadata = {
     "A single shareable link to showcase all your verified certificates, badges, and credentials.",
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('credfolio_theme');if(t==='dark'||t==='light'){document.documentElement.dataset.mode=t;}}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="bg-paper text-ink font-sans antialiased">
         <AuthProvider>{children}</AuthProvider>
       </body>

@@ -77,7 +77,7 @@ export function QrCodeModal({
             {url}
           </p>
 
-          <div className="my-6 flex items-center justify-center bg-surface p-4 rounded-card border border-rule">
+          <div className="my-6 flex items-center justify-center bg-qr-bg p-4 rounded-card border border-rule">
             {qrDataUrl ? (
               <img src={qrDataUrl} alt={`QR code for ${url}`} className="w-52 h-52 rounded-control" />
             ) : (
